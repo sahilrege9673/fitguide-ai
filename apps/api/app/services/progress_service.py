@@ -14,7 +14,7 @@ from reportlab.platypus import (
 from app.schemas.progress import (
     ProgressSummaryResponse, DailyActivity, MuscleGroupVolume, TimeframeEnum
 )
-from app.services.workout_service import _SESSIONS_STORE, _SCHEDULE_STORE
+from app.services.workout_service import WorkoutService, _SESSIONS_STORE, _SCHEDULE_STORE
 from app.services.profile_service import ProfileService
 from app.core.config import settings
 import httpx
@@ -65,6 +65,7 @@ class ProgressService:
 
     @classmethod
     def calculate_summary(cls, user_id: UUID, timeframe: str = "30d") -> ProgressSummaryResponse:
+        WorkoutService._hydrate_user_from_db(user_id)
         days_count = cls._parse_timeframe_days(timeframe)
         today = date.today()
         start_date = today - timedelta(days=days_count - 1)
